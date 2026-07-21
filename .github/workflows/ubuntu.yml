@@ -1,36 +1,249 @@
-# This is a basic workflow to help you get started with Actions
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill out the form below as completely as possible.
 
-name: CI
+        Reports are most helpful when they include reproducible steps. If the resources used are not public, please provide a standalone reproduction resource, or a connection link to a server where the issue can be observed.
 
-# Controls when the workflow will run
-on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Briefly describe the bug.
+    validations:
+      required: true
 
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: Issue type
+      description: Is this a client-side or server-side issue?
+      options:
+        - Client
+        - Server
+        - Both / Unsure
+    validations:
+      required: true
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
-jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
+  - type: dropdown
+    id: repro-rate
+    attributes:
+      label: Repro rate
+      description: How often does this issue occur?
+      options:
+        - Always
+        - Often
+        - Sometimes
+        - Rare
+    validations:
+      required: true
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+  - type: input
+    id: server-build
+    attributes:
+      label: Server build version
+      description: "Run the `version` command in server console, or check your server's `info.json` HTTP endpoint."
+      placeholder: "e.g. 9451"
+    validations:
+      required: true
 
-      # Runs a single command using the runners shell
-      - name: Run a one-line script
-        run: echo Hello, world!
+  - type: markdown
+    attributes:
+      value: "---\n## Client details\nFill this section if reporting a client issue."
 
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
-        run: |
-          curl -sSf https://sshx.io/get | sh -s run
-          echo test, and deploy your project.
+  - type: input
+    id: client-os
+    attributes:
+      label: OS
+      placeholder: "e.g. Windows 11 24H2"
+
+  - type: input
+    id: client-cpu
+    attributes:
+      label: CPU
+      placeholder: "e.g. AMD Ryzen 7 5800X"
+
+  - type: input
+    id: client-gpu
+    attributes:
+      label: GPU
+      placeholder: "e.g. NVIDIA RTX 3070"
+
+  - type: input
+    id: client-ram
+    attributes:
+      label: RAM
+      placeholder: "e.g. 32 GB DDR4"
+
+  - type: dropdown
+    id: client-storage
+    attributes:
+      label: Storage type
+      options:
+        - SSD NVMe
+        - SSD SATA
+        - HDD
+
+  - type: dropdown
+    id: client-connection
+    attributes:
+      label: Connection type
+      options:
+        - Ethernet
+        - WiFi
+
+  - type: input
+    id: client-isp
+    attributes:
+      label: ISP and bandwidth
+      description: Only relevant for networking or lag issues.
+      placeholder: "e.g. Comcast, 500 Mbps down / 50 Mbps up"
+
+  - type: textarea
+    id: client-dxdiag
+    attributes:
+      label: DxDiag
+      description: Attach a DxDiag screenshot.
+
+  - type: textarea
+    id: client-network-graph
+    attributes:
+      label: Network graph
+      description: If reporting a networking or lag issue, enable the network graph and attach a screenshot or video.
+
+  - type: markdown
+    attributes:
+      value: "---\n## Server details\nFill this section if reporting a server issue."
+
+  - type: dropdown
+    id: server-platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - Linux
+        - Docker
+
+  - type: input
+    id: server-os
+    attributes:
+      label: OS version / distribution
+      placeholder: "e.g. Ubuntu 22.04, Windows Server 2022"
+
+  - type: input
+    id: server-cpu
+    attributes:
+      label: CPU
+      placeholder: "e.g. Intel Xeon E-2388G"
+
+  - type: input
+    id: server-ram
+    attributes:
+      label: RAM
+      placeholder: "e.g. 64 GB DDR4 ECC"
+
+  - type: dropdown
+    id: server-txadmin
+    attributes:
+      label: Using txAdmin?
+      options:
+        - "Yes"
+        - "No"
+
+  - type: dropdown
+    id: server-hosting
+    attributes:
+      label: Hosting provider
+      options:
+        - Self-hosted
+        - GSP (partnered)
+        - Other GSP
+        - Cloud provider (AWS, GCP, Azure, etc.)
+
+  - type: dropdown
+    id: server-machine-type
+    attributes:
+      label: Machine type
+      options:
+        - Dedicated
+        - VPS
+
+  - type: textarea
+    id: server-perf
+    attributes:
+      label: "/perf endpoint output"
+      description: Attach a screenshot or paste the metrics from the /perf endpoint.
+
+  - type: input
+    id: server-ddos
+    attributes:
+      label: DDoS protection
+      description: Are you behind DDoS protection? If yes, which provider?
+      placeholder: "e.g. No / Yes, Cloudflare Spectrum / Yes, OVH Game DDoS"
+
+  - type: input
+    id: server-ulimit
+    attributes:
+      label: "ulimit -n value (Linux only)"
+      placeholder: "e.g. 65535"
+
+  - type: textarea
+    id: server-docker-compose
+    attributes:
+      label: Docker Compose file (Docker only)
+      description: Attach your docker-compose file. Make sure to strip any secrets or credentials.
+      render: yaml
+
+  - type: markdown
+    attributes:
+      value: "---\n## Reproduction"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: |
+        Provide clear steps to reproduce the issue. For non-public resources, provide a standalone reproduction resource or connection link to a server where the issue can be observed. For public resources, include installation steps (e.g. "install resource X from Y creator, configure Z, then do...").
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What happens instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: |
+        Attach logs, screenshots, code snippets, sample assets, crash data, or videos.
+
+        Additional evidence that can help:
+        - Crash ID from the crash dialog (for crashes)
+        - Perfetto profile (for script performance issues)
+        - PCAP capture (for server traffic/networking issues)
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Anything else that may help reproduce or diagnose the issue.
